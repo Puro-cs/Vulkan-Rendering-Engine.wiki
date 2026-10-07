@@ -1,77 +1,103 @@
-# Architektur
+# Pipeline-Ansicht
 
-Diese Seite zeigt, wie die Engine aufgebaut ist und was sie in den acht Bereichen der Kern-Infrastruktur (KI 1–8) im Hintergrund erledigt – zum Nachlesen neben den Aufgaben, keine Aufgabe setzt sie voraus.
+Diese Seite zeigt, wie die Terminalausgabe der Engine gelesen wird: die Initialisierungskette, jede Pipeline mit ihren Objekten, der Frame-Ablauf – beim Start und im Fehlerfall.
 
-## Schichten und Besitz
+## Beispiel: die Ausgabe der Beispielszene beim Start
+
+Gedruckt **einmal** vom ersten `IsRunning()`, nach dem Start-Log und vor dem ersten Frame (stdout):
 
 ```
-sandbox.cpp        die eigene Datei: SetupScene() und main(); bindet nur sandbox.h ein
-  Sandbox          sandbox.h / sandbox_impl.cpp: die Engine, wie sandbox.cpp sie sieht – keine Vulkan-Typen
-    SceneObject, Camera, Light   Handles auf Entities, im Besitz der Sandbox
-    Engine         Platform (GLFW-Fenster, Eingabe-Callbacks), Renderer, ModelLoader, ImGuiSystem, die Entities
-      Renderer     alles Vulkan: MemoryPool, ThreadPool, SwapChain, VulkanDevice
+Initialization chain:
+
+  [ok] InitializeWindow      the window and its input callbacks
+  [ok] CreateInstance        Vulkan instance, debug messenger, window surface
+  [ok] PickDevice            GPU, logical device with its queues, memory pool
+  [ok] CreateSwapChain       swap chain and its image views
+  [ok] InitializeRendering   dynamic rendering, depth image, off-screen color image
+  [ok] CreatePipelines       the engine's pipelines, descriptor set layouts, light buffers
+  [ok] CreateCommandBuffers  command pool, descriptor pool, default textures, command buffers
+  [ok] CreateSyncObjects     semaphores and fences, worker threads, model loader, UI
+
+Pipeline "pbr"    shaders/pbr.slang -> shaders/pbr.spv
+
+  Input assembly     triangle list, engine vertex layout        fixed
+        |
+  Vertex shader      VSMain                                     fixed
+        |
+  Rasterization      cull mode: back                            fixed
+        |
+  Fragment shader    PSMain                                     fixed
+        |
+  Depth test         on, writes depth                           fixed
+        |
+  Color blending     off (on for blended materials)             fixed
+        |
+  Attachments        off-screen color image + depth image       fixed
+
+  Objects            Room, Sphere
 ```
 
-Jede Gruppe von Vulkan-Schritten ist **ein** Aufruf der Sandbox-Datei (die Seiten NoS 1 bis NoS 6). Was die Sandbox-Datei nicht erreicht, ist die Kern-Infrastruktur dieser Seite: die Vulkan-API selbst, ImGui, Descriptor Sets, die Speicherverwaltung, das Innere der Swap Chain und des Rendering-Aufbaus. Die Engine nutzt Vulkan 1.3 über `vulkan.hpp` (RAII-Handles, dynamischer Dispatch), durchgehend *dynamic rendering* und *synchronization2*, keine Render Passes und Framebuffers; C++20, Slang-Shader, Dear ImGui 1.92.
+Nach dem ersten vollständigen Frame folgt einmal, zwischen den Log-Zeilen der ersten Uploads, der Frame-Ablauf:
 
-## Entities und Komponenten
+```
+Frame sequence:
 
-Die Szene besteht aus Entities; jede Entity ist eine Liste von Komponenten:
+  [ok] BeginFrame      wait for the GPU, acquire a swap chain image
+  [ok] UpdateScene     camera controls, terminal commands, scene data -> uniform buffers
+  [ok] BeginRendering  begin the command buffer, clear the color and depth attachments
+  [ok] DrawScene       per object: bind pipeline, descriptor sets, buffers, draw
+  [ok] EndRendering    the engine's UI on top, end the command buffer
+  [ok] EndFrame        submit the command buffer, present the image
+```
 
-| Komponente | Inhalt |
+Nie je Frame. Die Ausgabe ist Text mit festen Spalten, keine Zeichnung der GPU-Pipeline; sie benutzt die amerikanische Schreibweise des Codes (`color`, `Rasterization`).
+
+## Die drei Teile
+
+**Die Aufrufliste** (Kette und Frame-Ablauf): eine Zeile je Aufruf, `[ok]`, der Name, dann, was der Aufruf anlegt bzw. tut. Die Namensspalte ist so breit wie der längste gedruckte Name plus zwei. Die Zeilen sind die Aufrufe, **die die Sandbox-Datei gemacht hat** – die Ansicht nennt nie einen Aufruf, der nicht gemacht wurde.
+
+**Ein Pipeline-Block** je Pipeline, `"pbr"` zuerst, dann die eigenen in der Reihenfolge ihrer Erzeugung ([[NoS 3|NoS-3-Pipeline-Konfiguration]]). Die Kopfzeile nennt den Namen, die `.slang`-Datei und die `.spv`, in die der Build sie übersetzt. Darunter sieben Stufen, durch `|` verbunden:
+
+| Stufe | zeigt |
 |---|---|
-| `TransformComponent` | Position, Rotation, Skalierung → Modellmatrix |
-| `CameraComponent` | View- und Projektionsmatrix |
-| `MeshComponent` | Vertices, Indizes, Instanzen, Material |
-| `LightComponent` | Typ, Farbe, Intensität, Reichweite, Kegelwinkel; Position und Richtung kommen aus dem Transform der Entity |
-| `TerminalCommandComponent` | wendet einmal pro Frame die getippten Terminalbefehle an |
+| `Input assembly` | Triangle List und das Vertex-Layout der Engine – immer `fixed` |
+| `Vertex shader` | den Einstiegspunkt `VSMain` |
+| `Rasterization` | `cull mode: none` / `front` / `back` |
+| `Fragment shader` | den Einstiegspunkt `PSMain` |
+| `Depth test` | `on, writes depth` / `on, no depth writes` / `off` |
+| `Color blending` | `off` / `on, drawn in the transparent pass`; bei `"pbr"` `off (on for blended materials)` |
+| `Attachments` | `off-screen color image + depth image`; mit Blending `swap chain image + depth image` – immer `fixed` |
 
-Ein geladenes glTF-Modell wird zu **einer Entity je Material** (benannt `<Modell>_Material_<Index>_<Materialname>`), alle mit dem Transform des Objekts; `Part()` auf der Seite [[NoS 4|NoS-4-Geometrie-und-Assets]] spricht eine davon an.
+`yours` steht an den vier Einstellungen einer eigenen Pipeline (Shader, Cull Mode, Depth Test, Blending), `fixed` an allem, was die Engine festlegt – und an jeder Zeile von `"pbr"`. Die letzte Zeile `Objects` nennt die Objekte, die die Pipeline zeichnet: Objekte, die keiner Pipeline zugewiesen sind, stehen unter `"pbr"`; ein einzeln hinzugefügter Teil heißt `Room.Texture1`; `none`, wenn die Pipeline nichts zeichnet.
 
-## Ein Frame: sechs Aufrufe außen, vier Pässe innen
+## Der Fehlerfall
 
-Die Sandbox-Datei macht sechs Aufrufe je Frame ([[NoS 2|NoS-2-Frame-Ablauf]]) und sieht **einen** Pass. Innen laufen vier: (1) die undurchsichtigen Objekte in ein Off-Screen-Farbbild; (1b) *composite* – dieses Bild wird mit Belichtung (*exposure*) und filmischem Tone Mapping auf das Swap-Chain-Bild gezeichnet; (2) die transparenten Objekte direkt auf das Swap-Chain-Bild; (3) die Bedienoberfläche der Engine. Ein Pass ist ein `beginRendering` … `endRendering`-Paar im Command Buffer mit seinen Attachments (den Bildern, in die gezeichnet wird: Farbe und Tiefe); darin werden beliebig viele Objekte mit beliebig vielen Pipelines gezeichnet. Eine eigene Pipeline wird für die Attachments ihres Passes gebaut – deshalb ändert sich ihre `Attachments`-Zeile in der [[Pipeline-Ansicht|Pipeline-Ansicht]] mit `blending`: aus = Pass 1, an = Pass 2. Die Sandbox-Datei kann keinen Pass hinzufügen.
+Bei einem Fehler in der Kette oder im Frame-Ablauf druckt die Engine auf **stderr** die Fehlerzeile, dann die Aufrufe, die gemacht sind, als `[ok]`-Zeilen, dann den Aufruf, der gemacht wurde und nicht laufen konnte, als `[!!]`-Zeile mit dem Grund – und **nichts darunter**. Ein Beispiel (`PickDevice()` fehlt):
 
-## Was die Engine sonst noch tut
+```
+Initialization error: CreateSwapChain() cannot run yet. Initialization stopped.
 
-- **Ein Rasterisierungspfad, ein Engine-Shader.** Jedes Objekt, das keiner eigenen Pipeline zugewiesen ist, wird mit `pbr.slang` gezeichnet (undurchsichtig, gemischt oder Glas, je nach glTF-Material). Entfernt wurden Physik, Audio, glTF-Animation, Ray Query, Forward+, planare Spiegelungen, andere Plattformen und der alte Phong-Pfad – *Phong shading is something the students implement themselves.*
-- **Culling und Distanz-LOD.** Ein Objekt außerhalb des Kamera-Frustums wird nicht gezeichnet; ebenso ein Objekt, dessen Hüllkugel auf weniger Pixel projiziert als eine Schwelle (Standard 1,5 px undurchsichtig, 2,5 px transparent, im Panel einstellbar). Es gibt keine LOD-Meshes, nichts wird vereinfacht. Ein kleines oder fernes Objekt, das verschwindet, ist dies und kein Fehler.
-- **Laden.** Ein Lade-Overlay deckt die ersten Frames ab, während Meshes und Texturen hochgeladen werden; Texturen werden auf einem Thread-Pool dekodiert; ein Watchdog bricht ab, wenn 10 s lang kein Frame fertig wird; ein Crash Reporter schreibt Minidumps nach `src/crashes/`.
+  [ok] InitializeWindow  the window and its input callbacks
+  [ok] CreateInstance    Vulkan instance, debug messenger, window surface
+  [!!] CreateSwapChain   <- too early: a swap chain is created by a logical device, with an image
+                            format the GPU supports. No device exists yet.
+```
 
-## Die Kern-Infrastruktur KI 1–8
+Ein zweites (`BeginRendering()` fehlt):
 
-Je Bereich: was Vulkan verlangt, was die Engine davon übernimmt, und was davon in der Sandbox-Datei oder im Terminal noch zu sehen ist.
+```
+Frame sequence error: DrawScene() cannot run yet. Rendering stopped.
 
-### KI 1 Initialisierung und Swapchain-Verwaltung
+  [ok] BeginFrame   wait for the GPU, acquire a swap chain image
+  [ok] UpdateScene  camera controls, terminal commands, scene data -> uniform buffers
+  [!!] DrawScene    <- too early: draw commands are recorded into a command buffer, inside a
+                       rendering pass. Neither has been begun in this frame.
+```
 
-Vulkan verlangt die Erstellung der Instanz samt Debug Messenger und Surface, die Auswahl des physischen Geräts, das logische Gerät mit seinen Queues und die Konfiguration der Swap Chain einschließlich ihrer Neuerstellung bei einer Größenänderung des Fensters. Die Engine: `InitializeWindow` legt das GLFW-Fenster mit vier Eingabe-Callbacks an; `CreateInstance` den Dispatcher, die Instanz, den Debug Messenger und die Surface; `PickDevice` wählt das Gerät (Vulkan 1.3, Queue-Familien, Erweiterungen, Swap-Chain-Unterstützung, `dynamicRendering`; eine diskrete GPU wird bevorzugt), erzeugt das logische Gerät mit Queues und den Memory Pool; `CreateSwapChain` die Swap Chain mit ihren Image Views; bei Resize und wenn Acquire oder Present *out of date* melden, wird die Swap Chain neu erstellt. **Sichtbar:** die Kettenaufrufe 1–4 mit ihren `[ok]`-Zeilen und die Start-Logzeilen (`Creating Vulkan instance...` … `Image views created successfully`).
+Die drei Gründe: `too early: …` (der Aufruf braucht etwas, das noch nicht existiert – der Text sagt in Vulkan-Begriffen, was), `called twice: this step is already done.` (ein Kettenaufruf, der schon gemacht ist, oder ein Frame-Aufruf, der in diesem Frame schon gemacht ist), `failed` (die Arbeit der Engine schlug fehl oder warf eine Ausnahme; der Text davor nennt sie). Weil der erste Fehler die Initialisierung bzw. das Rendering stoppt, gibt es **eine** Ansicht je Lauf.
 
-### KI 2 Dynamic Rendering und Attachments
+## Was die Ansicht nicht sagt – und wo es steht
 
-Anstelle von Render-Pass- und Framebuffer-Objekten nutzt die Engine das *dynamic rendering* von Vulkan 1.3; die Farb- und Tiefen-Attachments und die Layout-Übergänge sind vorkonfiguriert. Die Engine: `InitializeRendering` legt die Attachment-Beschreibungen, das Tiefenbild und die Off-Screen-Farbbilder an; jeder Pass ist ein `beginRendering` / `endRendering`-Paar; Layout-Übergänge sind explizite `pipelineBarrier2`-Aufrufe; Farbe wird auf Schwarz (0, 0, 0, 1) gelöscht, Tiefe auf 1,0. **Sichtbar:** Kettenaufruf 5; `BeginRendering` (*clear the color and depth attachments*); die `Attachments`-Zeile jedes Pipeline-Blocks.
+Die Ansicht nennt **nie den fehlenden Aufruf** und listet keine Aufrufe, die nicht gemacht wurden. Der Grund sagt, was der markierte Aufruf braucht; welcher Aufruf das anlegt und wo er in der Reihenfolge steht, steht auf [[NoS 1 Initialisierungskette|NoS-1-Initialisierungskette]] (die acht Aufrufe mit ihren Begründungen) und [[NoS 2 Frame-Ablauf|NoS-2-Frame-Ablauf]] (die sechs Aufrufe mit ihren Begründungen) – und in der Beispielszene auf `main`. So wird die Ansicht gelesen: (1) die `[!!]`-Zeile – welcher Aufruf ist es? (2) der Grund – was fehlt ihm? (3) auf NoS 1 / NoS 2 – welcher Aufruf legt das an, und steht er in der eigenen Datei vor dem markierten? Die Begriffe der Gründe: [[Begriffe]].
 
-### KI 3 Frames in Flight
-
-Für die parallele Auslastung von CPU und GPU werden mehrere Frames gleichzeitig in Bearbeitung gehalten, mit je eigenen Command Buffers, Fences und Semaphores. Die Engine: `MAX_FRAMES_IN_FLIGHT = 2`; je Frame-Slot Command Buffer, *image-available*- und *render-finished*-Semaphore und eine *in-flight*-Fence; eine Timeline-Semaphore für Uploads. **Sichtbar:** Kettenaufrufe 7–8; `BeginFrame` wartet, bis die GPU mit dem Frame-Slot fertig ist; der Begründungstext von `UpdateScene` (*the GPU may still be reading them*).
-
-### KI 4 Explizites Memory Management
-
-Vulkan überlässt die Speicherverwaltung vollständig dem Entwickler. Die Engine: ein `MemoryPool`, von `PickDevice` angelegt, unterallokiert Gerätespeicher für alle Buffer und Bilder. **Sichtbar:** *memory pool* in der Beschreibung von `PickDevice`; Modelle und Kugeln ohne eine Zeile Buffer-Code.
-
-### KI 5 Pipeline-Generierung und Shader-Kompilierung
-
-Vulkan verlangt das Befüllen monolithischer Pipeline-Strukturen und `VkShaderModule`-Instanzen aus SPIR-V. Die Engine: CMake übersetzt beim Bauen jede `src/shaders/*.slang` außer den vier Modulen mit `slangc -target spirv -profile spirv_1_3` und `spirv-opt`; zur Laufzeit lädt `createShaderModule()` das SPIR-V; `CreatePipelines` baut die eigenen Pipelines der Engine (PBR undurchsichtig / gemischt / Glas, composite); `CreatePipeline` macht aus den vier Einstellungen eine vollständige Pipeline und kopiert alles andere von der undurchsichtigen PBR-Pipeline. **Sichtbar:** die Aufrufe der Seite [[NoS 3|NoS-3-Pipeline-Konfiguration]]; der Pipeline-Block mit `<Datei>.slang -> <Datei>.spv`; das erneute Konfigurieren nach einer neuen Shader-Datei.
-
-### KI 6 Descriptor-Management und UBO-Mapping
-
-Die Übersetzung der Szenendaten in den GPU-Speicher: Descriptor Pools, Layouts der Descriptor Sets, das Memory-Mapping der Uniform Buffer Objects. Die Engine: Descriptor Pool (`CreateCommandBuffers`), PBR-Descriptor-Set-Layouts (`CreatePipelines`), je Entity und Frame Uniform Buffers, dauerhaft gemappt; verzögerte Descriptor-Updates, wenn Texturen eintreffen; Materialfaktoren als Push Constants; die Lichter als Storage Buffer, jeden Frame hochgeladen. **Sichtbar:** die festen Shader-Eingaben mit ihren Set- und Binding-Nummern ([[NoS 5|NoS-5-Shader-Schnittstelle]]).
-
-### KI 7 Eingabeverwaltung und Panel
-
-Die nativen Eingabe-Events des Windowing-Systems (GLFW) bleiben in der Engine; sie stellt eine Kamerasteuerung und ein Bedienfeld bereit. Die Engine: GLFW-Callbacks; Tasten `W`/↑ vor, `S`/↓ zurück, `A`/← links, `D`/→ rechts, `Q`/Bild↑ hoch, `E`/Bild↓ runter, linke Maustaste gedrückt dreht den Blick; `Esc` ist nicht belegt (Fenster schließen beendet); angewandt in `UpdateScene`; über einem Panel geht die Eingabe an ImGui. Das Panel *Renderer*: *Culling & LOD* (Frustum Culling, Distance LOD, zwei Schwellen, Sampler-Anisotropie, Culling-Statistik) und *Tone Mapping & Tuning* (*Exposure*, Schieberegler 0,1–4,0, Standard **1,2**; der Code begrenzt nach unten auf 0,2). **Sichtbar:** Tasten, Maus, das Panel.
-
-### KI 8 Kapselung der Textur-Pipeline
-
-Der ganze Lebenszyklus einer Textur – Staging, Layout-Übergänge, Mipmaps, Image View, Sampler. Die Engine: libktx dekodiert auf dem Thread-Pool; Staging-Upload; sRGB- oder lineares Format; gemeinsame Standardtexturen; Descriptor-Refresh, wenn eine Textur eintrifft. **Nur KTX2:** ein glTF, das PNG oder JPEG referenziert, lädt seine Geometrie mit der Standard-Albedo und einer Warnung. **Sichtbar:** die KTX2-Regel und die Warnungen ([[Eigene Modelle|Eigene-Modelle]]).
-
-Engine-Dokumentation: [`docs/ARCHITECTURE.md`](https://github.com/Puro-cs/Vulkan-Rendering-Engine/blob/main/docs/ARCHITECTURE.md) (*Ownership*, *The initialization chain*, *One frame*, *What a mesh shader gets from the engine*), [`docs/REQUIREMENTS.md`](https://github.com/Puro-cs/Vulkan-Rendering-Engine/blob/main/docs/REQUIREMENTS.md).
+Engine-Dokumentation: [`docs/ARCHITECTURE.md`, *Terminal output*](https://github.com/Puro-cs/Vulkan-Rendering-Engine/blob/main/docs/ARCHITECTURE.md#terminal-output-planned-change-9-own-code).
