@@ -45,7 +45,7 @@ Die Beispielszene bleibt während aller Aufgaben im Repository; ein Blick nach `
 
 ## Wie dieses Wiki zu lesen ist
 
-Das Wiki ist ein **Nachschlagewerk, kein Kurs**. Es wird von den Aufgaben des Aufgabenblatts aus benutzt: jede Aufgabe nennt unter *Voraussetzung* genau eine Seite, die dabei offen sein sollte, und bei einem Fehler zeigt die Seite [[Fehler und Debugging|Fehler-und-Debugging]], wie er aussieht und wo die richtige Verwendung steht. Jede Seite hat dieselbe Form: ein Satz, wozu sie dient; das kleinste lauffähige Beispiel aus der Engine; die Referenz, die die Aufgabe braucht; am Ende der Link in die Engine-Dokumentation.
+Das Wiki ist ein **Nachschlagewerk, kein Kurs**. Es wird von den Aufgaben des Aufgabenblatts aus benutzt: jede Aufgabe nennt unter *Voraussetzung* genau eine Seite, die dabei offen sein sollte, und bei einem Fehler zeigt die Seite [[Fehler und Debugging|Fehler-und-Debugging]], wie er aussieht und wo die richtige Verwendung steht. Jede Seite beginnt mit einem Satz, wozu sie dient, und endet mit dem Link in die Engine-Dokumentation. Auf den Seiten 1 bis 3 folgt auf diesen Satz das kleinste lauffähige Beispiel aus der Engine, danach die Referenz, die die Aufgabe braucht.
 
 Die Engine-Dokumentation unter `docs/` ist die tiefere Schicht: sie beschreibt die Engine als Ganzes und wird hier nicht wiederholt. Wer mehr wissen will als eine Aufgabe braucht, folgt dem Link am Seitenende.
 
@@ -55,13 +55,13 @@ Die Engine-Dokumentation unter `docs/` ist die tiefere Schicht: sie beschreibt d
 |---|---|
 | [[Setup]] | Toolchain, Konfigurieren, Bauen, Starten – in Visual Studio und auf der Kommandozeile |
 | [[Architektur]] | wie die Engine aufgebaut ist und was sie in den acht Bereichen der Kern-Infrastruktur (KI 1–8) abnimmt |
-| [[1-Initialisierungskette-und-Frame‐Ablauf]] | Aufgabe 1: die acht Aufrufe der Initialisierungskette und die sechs eines Frames, ihre Reihenfolge, die Begründung je Aufruf, die Ausgabe der Engine-Konsole |
-| [[2-Eigene-Pipeline-und-eigene-Szene]] | Aufgabe 2: eine eigene Pipeline mit ihren Einstellungen anlegen und Objekte zuweisen; Kamera, Lichter, Modelle, Kugeln, Teile, Transformationen, Terminalbefehle; der Pipeline-Block |
-| [[3-Phong‐Modell-im-Shader]] | Aufgabe 3: der Template-Shader, die Eingaben eines Shaders, eigene Konstanten, Slang, das Bauen, der Weg der Ausgabe ins Bild, Zwischenwerte als Farbe |
-| [[4-Materialien-und-Referenzgrafiken]] | Aufgabe 4: die Szene und die Bedingungen der Referenzgrafiken, das Material im Shader, was im Bild außer dem Material wirkt |
-| [[Eigene-Modelle]] | ein eigenes Modell mit Texturen in die Engine bringen |
-| [[Pipeline-Ansicht]] | die Terminalausgabe lesen: Kette, Pipelines, Frame-Ablauf, Fehlerfall |
-| [[Fehler-und-Debugging]] | die Fehler, die auftreten, und wo die richtige Verwendung steht |
+| [[1 Initialisierungskette und Frame-Ablauf|1-Initialisierungskette-und-Frame‐Ablauf]] | Aufgabe 1: die acht Aufrufe der Initialisierungskette und die sechs eines Frames, ihre Reihenfolge, die Begründung je Aufruf, die Ausgabe der Engine-Konsole |
+| [[2 Eigene Pipeline und eigene Szene|2-Eigene-Pipeline-und-eigene-Szene]] | Aufgabe 2: eine eigene Pipeline mit ihren Einstellungen anlegen und Objekte zuweisen; Kamera, Lichter, Modelle, Kugeln, Teile, Transformationen, Terminalbefehle; der Pipeline-Block |
+| [[3 Phong-Modell im Shader|3-Phong‐Modell-im-Shader]] | Aufgabe 3: der Template-Shader, die Eingaben eines Shaders, eigene Konstanten, Slang, das Bauen, der Weg der Ausgabe ins Bild, Zwischenwerte als Farbe |
+| [[4 Materialien und Referenzgrafiken|4-Materialien-und-Referenzgrafiken]] | Aufgabe 4: die Szene und die Bedingungen der Referenzgrafiken, das Material im Shader, was im Bild außer dem Material wirkt |
+| [[Eigene Modelle|Eigene-Modelle]] | ein eigenes Modell mit Texturen in die Engine bringen |
+| [[Pipeline-Ansicht|Pipeline-Ansicht]] | die Terminalausgabe lesen: Kette, Pipelines, Frame-Ablauf, Fehlerfall |
+| [[Fehler und Debugging|Fehler-und-Debugging]] | die Fehler, die auftreten, und wo die richtige Verwendung steht |
 | [[Begriffe]] | die Vulkan-Begriffe der Terminalausgabe, englisch mit deutscher Erklärung |
 
 Engine-Dokumentation: [`docs/ARCHITECTURE.md`](https://github.com/Puro-cs/Vulkan-Rendering-Engine/blob/main/docs/ARCHITECTURE.md) (Einleitung, *The sandbox layer*).
