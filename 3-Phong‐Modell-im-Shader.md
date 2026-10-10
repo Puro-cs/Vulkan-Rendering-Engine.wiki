@@ -4,9 +4,28 @@ Diese Seite ist das Nachschlagewerk zu Aufgabe 3: der Template-Shader, die Einga
 
 ## Beispiel: der Template-Shader
 
-Aus `src/shaders/template.slang`, Branch `learning` (auf `main` ohne die drei Kommentare `// ambient`, `// diffuse` und `// specular`). Darüber stehen in der Datei `import common_types;` und die Vertex-Eingaben `VSInput`:
+Die ganze Datei `src/shaders/template.slang` vom Branch `learning`, ohne den Lizenzkopf; auf `main` fehlen nur die drei Kommentare `// ambient`, `// diffuse` und `// specular`:
 
 ```slang
+// Combined vertex and fragment shader for textured mesh rendering
+
+// Import shared utility modules
+import common_types;
+
+// Input from vertex buffer
+struct VSInput {
+    [[vk::location(0)]] float3 Position;
+    [[vk::location(1)]] float3 Normal;
+    [[vk::location(2)]] float2 UV;
+    [[vk::location(3)]] float4 Tangent;
+
+    // Per-instance data
+    [[vk::location(4)]] column_major float4x4 InstanceModelMatrix;
+    [[vk::location(8)]] float4 InstanceNormal0;
+    [[vk::location(9)]] float4 InstanceNormal1;
+    [[vk::location(10)]] float4 InstanceNormal2;
+};
+
 // Output from vertex shader / Input to fragment shader
 struct VSOutput {
     float4 Position : SV_POSITION;
