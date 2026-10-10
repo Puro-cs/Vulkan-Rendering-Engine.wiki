@@ -58,7 +58,7 @@ Die Engine-Dokumentation unter `docs/` ist die tiefere Schicht: sie beschreibt d
 | [[1-Initialisierungskette-und-Frame‐Ablauf]] | Aufgabe 1: die acht Aufrufe der Initialisierungskette und die sechs eines Frames, ihre Reihenfolge, die Begründung je Aufruf, die Ausgabe der Engine-Konsole |
 | [[2-Eigene-Pipeline-und-eigene-Szene]] | Aufgabe 2: eine eigene Pipeline mit ihren Einstellungen anlegen und Objekte zuweisen; Kamera, Lichter, Modelle, Kugeln, Teile, Transformationen, Terminalbefehle; der Pipeline-Block |
 | [[3-Phong‐Modell-im-Shader]] | Aufgabe 3: der Template-Shader, die Eingaben eines Shaders, eigene Konstanten, Slang, das Bauen, der Weg der Ausgabe ins Bild, Zwischenwerte als Farbe |
-| [[|4-Materialien-und-Referenzgrafiken]] | Aufgabe 4: die Szene und die Bedingungen der Referenzgrafiken, das Material im Shader, was im Bild außer dem Material wirkt |
+| [[4-Materialien-und-Referenzgrafiken]] | Aufgabe 4: die Szene und die Bedingungen der Referenzgrafiken, das Material im Shader, was im Bild außer dem Material wirkt |
 | [[Eigene-Modelle]] | ein eigenes Modell mit Texturen in die Engine bringen |
 | [[Pipeline-Ansicht]] | die Terminalausgabe lesen: Kette, Pipelines, Frame-Ablauf, Fehlerfall |
 | [[Fehler-und-Debugging]] | die Fehler, die auftreten, und wo die richtige Verwendung steht |
