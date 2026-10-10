@@ -61,7 +61,7 @@ Die Engine-Dokumentation unter `docs/` ist die tiefere Schicht: sie beschreibt d
 | [[|4-Materialien-und-Referenzgrafiken]] | Aufgabe 4: die Szene und die Bedingungen der Referenzgrafiken, das Material im Shader, was im Bild außer dem Material wirkt |
 | [[Eigene-Modelle]] | ein eigenes Modell mit Texturen in die Engine bringen |
 | [[Pipeline-Ansicht]] | die Terminalausgabe lesen: Kette, Pipelines, Frame-Ablauf, Fehlerfall |
-| [[Fehler und Debugging|Fehler-und-Debugging]] | die Fehler, die auftreten, und wo die richtige Verwendung steht |
+| [[Fehler-und-Debugging]] | die Fehler, die auftreten, und wo die richtige Verwendung steht |
 | [[Begriffe]] | die Vulkan-Begriffe der Terminalausgabe, englisch mit deutscher Erklärung |
 
 Engine-Dokumentation: [`docs/ARCHITECTURE.md`](https://github.com/Puro-cs/Vulkan-Rendering-Engine/blob/main/docs/ARCHITECTURE.md) (Einleitung, *The sandbox layer*).
