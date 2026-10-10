@@ -34,17 +34,17 @@ Alle Objekte der Szene entstehen in `SetupScene()`, nach der Kette und vor der R
 
 ## Beispiel 2: eine eigene Pipeline anlegen und ein Objekt zuweisen
 
-Zwei Aufrufe an zwei Stellen der Sandbox-Datei:
+Zwei Aufrufe an zwei Stellen der Sandbox-Datei. In `main()`, in der Initialisierungskette direkt nach `CreatePipelines()`:
 
 ```cpp
-	// in main(), in der Initialisierungskette direkt nach CreatePipelines():
 	sandbox.CreatePipelines();                            // the engine's own; "pbr" is every object's default
 	sandbox.CreatePipeline("toon", "shaders/toon.slang");
 	sandbox.CreateCommandBuffers();
 ```
 
+In `SetupScene()`, nachdem das Objekt existiert:
+
 ```cpp
-	// in SetupScene(), nachdem das Objekt existiert:
 	SceneObject *room = sandbox.LoadModel("Room", "../assets/viking_room/viking_room.gltf");
 	room->SetRotation({-90.0f, 0.0f, 0.0f});
 	sandbox.AddToPipeline("toon", room);                  // unknown name: error
