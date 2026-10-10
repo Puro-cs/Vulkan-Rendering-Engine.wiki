@@ -54,7 +54,7 @@ Nie je Frame. Die Ausgabe ist Text mit festen Spalten, keine Zeichnung der GPU-P
 
 ## Die drei Teile
 
-**Die Aufrufliste** (Kette und Frame-Ablauf): eine Zeile je Aufruf, `[ok]`, der Name, dann, was der Aufruf anlegt bzw. tut. Die Namensspalte ist so breit wie der längste gedruckte Name plus zwei. Die Zeilen sind die Aufrufe, **die die Sandbox-Datei gemacht hat** – die Ansicht nennt nie einen Aufruf, der nicht gemacht wurde.
+**Die Aufrufliste** (Kette und Frame-Ablauf): eine Zeile je Aufruf, `[ok]`, der Name, dann, was der Aufruf anlegt bzw. tut. Die Zeilen sind die Aufrufe, **die die Sandbox-Datei gemacht hat** – die Ansicht nennt nie einen Aufruf, der nicht gemacht wurde.
 
 **Ein Pipeline-Block** je Pipeline, `"pbr"` zuerst, dann die eigenen in der Reihenfolge ihrer Erzeugung ([[2 Eigene Pipeline und eigene Szene|2-Eigene-Pipeline-und-eigene-Szene]]). Die Kopfzeile nennt den Namen, die `.slang`-Datei und die `.spv`, in die der Build sie übersetzt. Darunter sieben Stufen, durch `|` verbunden:
 
