@@ -45,7 +45,7 @@ Die erste Zeile konfiguriert (einmal; beim ersten Mal mit der vcpkg-Installation
 ## Woran ein korrekter Start zu erkennen ist
 
 - ein Fenster 800 × 600, im Titel Frame-Zähler, FPS und ms; bei der Beispielszene zeigt es den beleuchteten Raum und die Kugel, darüber das Panel *Renderer* der Engine;
-- im Terminal genau **eine** Meldung der Validation Layer (`robustBufferAccess2` ohne `robustBufferAccess`) – sie ist aus dem Tutorial geerbt und kein Fehler; jede andere Meldung ist neu;
+- in der Engine-Konsole genau **eine** Meldung der Validation Layer (`robustBufferAccess2` ohne `robustBufferAccess`) – sie ist aus dem Tutorial geerbt und kein Fehler; jede andere Meldung ist neu;
 - bei der Beispielszene zwei harmlose Warnungen des Model-Loaders für den Viking Room (`Warning: No decoded bytes for baseColor texture index 0`, `Warning: Failed to extract punctual lights from ...`);
 - `Renderer: Ending load cycle without completion mark. Forcing completion to avoid deadlock.` ist das normale Ende des Ladens;
 - danach die drei Ansichten: `Initialization chain:` mit acht `[ok]`-Zeilen, der Block `Pipeline "pbr"` mit `Objects            Room, Sphere` und, nach dem ersten Frame, `Frame sequence:` mit sechs `[ok]`-Zeilen; keine Zeile mit `[!!]`. Der genaue Wortlaut steht auf der Seite [[Pipeline-Ansicht|Pipeline-Ansicht]].

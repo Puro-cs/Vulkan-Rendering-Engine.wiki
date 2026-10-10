@@ -30,7 +30,7 @@ void SetupScene(Sandbox &sandbox)
 }
 ```
 
-Alle Objekte der Szene entstehen in `SetupScene()`, nach der Kette und vor der Render-Schleife, in beliebiger Reihenfolge. Die Zeiger, die die `Create…`- und `Load…`-Aufrufe zurückgeben, gehören der Engine und bleiben gültig, bis die `Sandbox` zerstört wird. Jede Position, Rotation, Skalierung und Farbe ist ein `glm::vec3`, etwa `{0.5f, 0.3f, -1.2f}`; Winkel stehen in Grad.
+Alle Objekte der Szene entstehen in `SetupScene()`, nach der Kette und vor der Render-Schleife, in beliebiger Reihenfolge. Die Zeiger, die die `Create…`- und `Load…`-Aufrufe zurückgeben, gehören der Engine und bleiben gültig, bis die `Sandbox` zerstört wird. Jede Position, Rotation, Skalierung und Farbe ist ein `glm::vec3`, etwa `{0.5f, 0.3f, -1.2f}`; Winkel stehen in Grad. Die y-Achse zeigt nach oben, und eine Kamera ohne Rotation blickt entlang der −z-Achse.
 
 ## Beispiel 2: eine eigene Pipeline anlegen und ein Objekt zuweisen
 
