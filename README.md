@@ -53,6 +53,7 @@ Khronos documentation pages linked at the end of that page. The four task pages 
 former `docs/ROADMAP.md` (removed from `main` in `82ed9d1`), the scene of page 4 is `SetupScene()` of the example scene with the two lines of worksheet Aufgabe 3, step 1 (as on
 `phong-solution`, which the wiki does not name).
 `docs/BUILD.md`, `docs/ROADMAP.md` and `docs/REQUIREMENTS.md` no longer exist on `main`; the end links of all pages
-except Begriffe point to `docs/ARCHITECTURE.md` (Begriffe still names `BUILD.md` and `REQUIREMENTS.md` as sources of
-nine entries and links them in its last line; open). When the engine changes, the page that quotes the changed text changes with it (the
+point to `docs/ARCHITECTURE.md`. Since 2026-10-10 Begriffe cites `ARCHITECTURE.md`, the comments of `src/sandbox.h` and
+`src/pipeline_settings.h`, and for the start-up messages only `docs/BUILD.md` on the branch `learning` (linked there);
+where only code gives a value it names the file (`renderer.h`, `renderer_rendering.cpp`). When the engine changes, the page that quotes the changed text changes with it (the
 thesis project keeps the inventory `docs/WIKI_CONTENT.md` with the source line per fact).
